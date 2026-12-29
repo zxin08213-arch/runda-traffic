@@ -1,0 +1,5 @@
+const base=self.registration.scope, prefix='runda-'+base+'-',cacheName=prefix+'7cbe8200b479'
+const assets=['index.html','app.webmanifest','icon-192.png','icon-512.png'].map(p=>new URL(p,base).href)
+self.addEventListener('install',e=>e.waitUntil((async()=>{let cache=await caches.open(cacheName);await cache.addAll(assets);await self.skipWaiting()})()))
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(let key of await caches.keys())if(key.startsWith(prefix)&&key!==cacheName)await caches.delete(key);await self.clients.claim()})()))
+self.addEventListener('fetch',e=>{let u=new URL(e.request.url);u.search='';u.hash='';let key=u.href===base?assets[0]:u.href;if(e.request.method!=='GET'||!assets.includes(key))return;e.respondWith((async()=>{let cache=await caches.open(cacheName);return await cache.match(key)||fetch(e.request)})())})
